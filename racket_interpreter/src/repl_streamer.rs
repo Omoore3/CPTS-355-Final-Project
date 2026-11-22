@@ -1,0 +1,29 @@
+use crate::scheme_streamer::Stream;
+
+pub struct ReplStreamer {
+    contents: Vec<String>,
+}
+
+impl ReplStreamer {
+    pub fn new() -> Self {
+        // Stub code, implement reading and getting tokens (string) into a collection (vec).
+        Self {
+            contents: Vec::new(),
+        }
+    }
+}
+
+impl Stream for ReplStreamer {
+    fn get_tokens(&self) -> Vec<String> {
+        // Figure out how to take a file's text and make a token stream out of it.
+        todo!()
+    }
+}
+
+impl Iterator for ReplStreamer {
+    type Item = String;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        self.contents.pop()
+    }
+}
