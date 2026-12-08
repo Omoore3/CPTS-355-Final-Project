@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::collections::HashMap;
 
 pub struct SyntaxTree {
@@ -17,6 +18,8 @@ impl SyntaxTree {
             root: SyntaxNode::Empty,
         }
     }
+
+    fn parse(&self) {}
 }
 
 impl SyntaxNode {}
