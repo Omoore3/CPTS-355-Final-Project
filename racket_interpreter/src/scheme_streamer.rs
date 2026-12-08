@@ -7,7 +7,7 @@ pub enum StreamType<'a> {
 }
 
 impl<'a> Stream for StreamType<'a> {
-    fn get_tokens(&self) -> Vec<String> {
+    fn get_tokens(&mut self) -> Vec<String> {
         match self {
             Self::FileStream(file_streamer) => file_streamer.get_tokens(),
             Self::ReplStream(repl_streamer) => repl_streamer.get_tokens(),
@@ -16,5 +16,5 @@ impl<'a> Stream for StreamType<'a> {
 }
 
 pub trait Stream {
-    fn get_tokens(&self) -> Vec<String>;
+    fn get_tokens(&mut self) -> Vec<String>;
 }

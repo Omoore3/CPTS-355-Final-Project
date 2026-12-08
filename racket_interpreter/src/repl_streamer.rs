@@ -14,7 +14,7 @@ impl ReplStreamer {
 }
 
 impl Stream for ReplStreamer {
-    fn get_tokens(&self) -> Vec<String> {
+    fn get_tokens(&mut self) -> Vec<String> {
         // Figure out how to take a file's text and make a token stream out of it.
         todo!()
     }
