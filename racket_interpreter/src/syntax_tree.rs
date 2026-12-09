@@ -88,10 +88,12 @@ impl SyntaxTree {
                 }
 
                 Err(String::from(
-                    "Unexpected end of file: missing closing parenthesis",
+                    "Unexpected end of file: missing closing parenthesis.",
                 ))
             }
-            Some(token) if token == ")" => Err(String::from("Unexpected token: ')'")),
+            Some(token) if token == ")" => {
+                Err(String::from(format!("Unexpected token: {}", token)))
+            }
             Some(token) => Ok(SyntaxNode::Atom(token)),
             None => Ok(SyntaxNode::Empty),
         }

@@ -1,3 +1,4 @@
+pub mod evaluator;
 pub mod file_streamer;
 pub mod repl;
 pub mod repl_streamer;

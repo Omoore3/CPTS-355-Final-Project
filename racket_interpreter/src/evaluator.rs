@@ -1,4 +1,4 @@
-use crate::SyntaxTree;
+use crate::syntax_tree::SyntaxTree;
 
 pub struct Evaluator {
     // TODO: To be implemented
