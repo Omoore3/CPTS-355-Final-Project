@@ -93,6 +93,17 @@ impl SyntaxTree {
 mod syntax_tree_tests {
     use super::*;
 
+    fn create_test_tree(token_stream: &[&str]) -> SyntaxTree {
+        SyntaxTree::new(tokenstream_from(token_stream)).unwrap()
+    }
+
+    fn tokenstream_from(token_stream: &[&str]) -> Vec<String> {
+        token_stream
+            .into_iter()
+            .map(|string| String::from(*string))
+            .collect()
+    }
+
     #[test]
     fn build_empty_tree() {
         let test_tree = SyntaxTree::new(vec![]);
@@ -100,5 +111,13 @@ mod syntax_tree_tests {
             Ok(node) => assert_eq!(*node.get_root(), SyntaxNode::Empty),
             Err(_) => assert!(false),
         }
+    }
+
+    #[test]
+    fn test_single_atom() {
+        assert_eq!(
+            *create_test_tree(&["12"]).get_root(),
+            SyntaxNode::Atom("12".to_string())
+        );
     }
 }
