@@ -50,12 +50,14 @@ impl SyntaxTree {
     pub fn new(token_stream: Vec<String>) -> Result<Self, String> {
         // https://doc.rust-lang.org/std/iter/struct.Peekable.html
         let mut tokens = token_stream.into_iter().peekable();
-        match Self::parse(&mut tokens) {
-            Ok(node) => Ok(Self {
+        let node = Self::parse(&mut tokens)?;
+        if let Some(trailing_token) = tokens.next() {
+            return Err(format!("Unexpected trailing token: '{}'", trailing_token));
+        } else {
+            Ok(Self {
                 variables: HashMap::new(),
                 root: node,
-            }),
-            Err(error) => Err(error),
+            })
         }
     }
 
