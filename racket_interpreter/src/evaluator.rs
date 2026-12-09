@@ -13,6 +13,9 @@ impl Evaluator {
     pub fn evaluate(&mut self, tree: SyntaxTree) {
         // TODO: to be implemented
         // Walk through the tree and evaluate the nodes to produce results
+        
+        // null return placeholder for actual evaluation logic
+        ()
     }
 }
 
