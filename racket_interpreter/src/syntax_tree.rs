@@ -23,11 +23,21 @@ What the list type in this class is, is something to store all elements in the (
 ///
 /// Then Atom("*"), Atom("10"), List( Atom("+") Atom("2") Atom("1") )
 #[derive(Debug)]
-enum SyntaxNode {
+pub enum SyntaxNode {
     // Reminder, an atom is something like "Hello", 67, or 10.9.
     Atom(String),
     List(Vec<SyntaxNode>),
     Empty,
+}
+
+impl PartialEq for SyntaxNode {
+    fn eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Atom(l0), Self::Atom(r0)) => l0 == r0,
+            (Self::List(l0), Self::List(r0)) => l0 == r0,
+            _ => core::mem::discriminant(self) == core::mem::discriminant(other),
+        }
+    }
 }
 
 impl SyntaxTree {
@@ -48,6 +58,10 @@ impl SyntaxTree {
         }
     }
 
+    pub fn get_root(&self) -> &SyntaxNode {
+        &self.root
+    }
+
     /// Parse method, to be used upon making a new tree.
     /// Must use an iterator of Strings that must be peekable so the iterator doesn't get consumed just to make checks.
     fn parse(tokens: &mut Peekable<IntoIter<String>>) -> Result<SyntaxNode, String> {
@@ -64,11 +78,11 @@ impl SyntaxTree {
                     children.push(Self::parse(tokens)?);
                 }
 
-                panic!("Unexpected end of file: missing closing parenthesis");
+                Err(String::from(
+                    "Unexpected end of file: missing closing parenthesis",
+                ))
             }
-            Some(token) if token == ")" => {
-                panic!("Unexpected token: ')'");
-            }
+            Some(token) if token == ")" => Err(String::from("Unexpected token: ')'")),
             Some(token) => Ok(SyntaxNode::Atom(token)),
             None => Ok(SyntaxNode::Empty),
         }
@@ -79,6 +93,13 @@ impl SyntaxTree {
 mod syntax_tree_tests {
     use super::*;
 
-    // #[test]
-    // fn build_empty_tree() ->
+    #[test]
+    fn build_empty_tree() {
+        let test_tree = SyntaxTree::new(vec![String::from("")]);
+        let first_node = test_tree.into_iter().next();
+        match first_node {
+            Some(node) => assert!(*node.get_root() == SyntaxNode::Empty),
+            None => assert!(false),
+        }
+    }
 }
