@@ -2,6 +2,7 @@ use std::ffi::OsStr;
 
 use crate::scheme_streamer::Stream;
 
+/// Get scheme code from a file.
 pub struct FileStreamer<'a> {
     path: &'a OsStr,
     contents: Vec<String>,
@@ -30,4 +31,9 @@ impl<'a> Iterator for FileStreamer<'_> {
     fn next(&mut self) -> Option<Self::Item> {
         self.contents.pop()
     }
+}
+
+#[cfg(test)]
+mod file_streamer_tests {
+    use super::*;
 }

@@ -1,5 +1,6 @@
 use crate::syntax_tree::SyntaxTree;
 
+/// Step through a SyntaxTree and produce results.
 pub struct Evaluator {
     // TODO: To be implemented
 }
@@ -13,4 +14,9 @@ impl Evaluator {
         // TODO: to be implemented
         // Walk through the tree and evaluate the nodes to produce results
     }
+}
+
+#[cfg(test)]
+mod evaluator_tests {
+    use super::*;
 }

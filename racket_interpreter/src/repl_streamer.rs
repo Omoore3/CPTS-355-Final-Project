@@ -1,5 +1,6 @@
 use crate::scheme_streamer::Stream;
 
+/// Get scheme source code from user input.
 pub struct ReplStreamer {
     contents: Vec<String>,
 }
@@ -26,4 +27,9 @@ impl Iterator for ReplStreamer {
     fn next(&mut self) -> Option<Self::Item> {
         self.contents.pop()
     }
+}
+
+#[cfg(test)]
+mod file_streamer_tests {
+    use super::*;
 }
