@@ -95,11 +95,10 @@ mod syntax_tree_tests {
 
     #[test]
     fn build_empty_tree() {
-        let test_tree = SyntaxTree::new(vec![String::from("")]);
-        let first_node = test_tree.into_iter().next();
-        match first_node {
-            Some(node) => assert!(*node.get_root() == SyntaxNode::Empty),
-            None => assert!(false),
+        let test_tree = SyntaxTree::new(vec![]);
+        match test_tree {
+            Ok(node) => assert_eq!(*node.get_root(), SyntaxNode::Empty),
+            Err(_) => assert!(false),
         }
     }
 }
