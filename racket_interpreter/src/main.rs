@@ -32,7 +32,7 @@ fn main()-> ExitCode {
         }
         // if more than one argument, error out
         (Some(_), Some(_)) => {
-            eprintln!("Usage: racket_interpreter [file]");
+            eprintln!("Only one argument is allowed: racket_interpreter [file path]");
             ExitCode::FAILURE
         }
     }
