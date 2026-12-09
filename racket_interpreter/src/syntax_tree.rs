@@ -1,11 +1,11 @@
-use std::collections::BTreeMap;
+use std::collections::HashMap;
 use std::iter::Peekable;
 use std::vec::IntoIter;
 
 /// Syntax tree of SyntaxNodes and a collection of recorded variables.
 #[derive(Debug)]
 pub struct SyntaxTree {
-    variables: BTreeMap<String, String>,
+    variables: HashMap<String, String>,
     root: SyntaxNode,
 }
 
@@ -51,7 +51,7 @@ impl SyntaxTree {
         let mut tokens = token_stream.into_iter().peekable();
         match Self::parse(&mut tokens) {
             Ok(node) => Ok(Self {
-                variables: BTreeMap::new(),
+                variables: HashMap::new(),
                 root: node,
             }),
             Err(error) => Err(error),
@@ -138,5 +138,23 @@ mod syntax_tree_tests {
                 SyntaxNode::Atom("3".to_string()),
             ])
         );
+    }
+
+    #[test]
+    fn test_nested_expression() {
+        let test_tree = create_test_tree(&["(", "+", "(", "subtract", "5", "1", ")", "9", ")"]);
+
+        assert_eq!(
+            *test_tree.get_root(),
+            SyntaxNode::List(vec![
+                SyntaxNode::Atom("+".to_string()),
+                SyntaxNode::List(vec![
+                    SyntaxNode::Atom("subtract".to_string()),
+                    SyntaxNode::Atom("5".to_string()),
+                    SyntaxNode::Atom("1".to_string()),
+                ]),
+                SyntaxNode::Atom("9".to_string()),
+            ])
+        )
     }
 }
