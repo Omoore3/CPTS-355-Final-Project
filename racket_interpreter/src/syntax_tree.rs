@@ -114,10 +114,29 @@ mod syntax_tree_tests {
     }
 
     #[test]
+    fn empty_token_stream_makes_empty_tree() {
+        assert_eq!(*create_test_tree(&[]).get_root(), SyntaxNode::Empty,);
+    }
+
+    #[test]
     fn test_single_atom() {
         assert_eq!(
             *create_test_tree(&["12"]).get_root(),
             SyntaxNode::Atom("12".to_string())
+        );
+    }
+
+    #[test]
+    fn test_simple_expression() {
+        let test_tree = create_test_tree(&["(", "+", "2", "3", ")"]);
+
+        assert_eq!(
+            *test_tree.get_root(),
+            SyntaxNode::List(vec![
+                SyntaxNode::Atom("+".to_string()),
+                SyntaxNode::Atom("2".to_string()),
+                SyntaxNode::Atom("3".to_string()),
+            ])
         );
     }
 }
