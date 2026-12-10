@@ -67,12 +67,13 @@ impl SyntaxTree {
     /// Must use an iterator of Strings that must be peekable so the iterator doesn't get consumed just to make checks.
     fn parse(tokens: &mut Peekable<IntoIter<String>>) -> Result<SyntaxNode, String> {
         match tokens.next() {
-            Some(token) if token == "(" => {
+            Some(token) if token == "(" || token == "[" => {
                 let mut children = Vec::new();
 
                 // We want to keep parsing until we find the terminating parens.
+                let closing_paren = if token == "[" { "]" } else { ")" };
                 while let Some(peek) = tokens.peek() {
-                    if peek == ")" {
+                    if peek == closing_paren {
                         tokens.next();
                         return Ok(SyntaxNode::List(children));
                     }
@@ -83,7 +84,7 @@ impl SyntaxTree {
                     "Unexpected end of file: missing closing parenthesis.",
                 ))
             }
-            Some(token) if token == ")" => {
+            Some(token) if token == ")" || token == "]" => {
                 Err(String::from(format!("Unexpected token: {}", token)))
             }
             Some(token) => Ok(SyntaxNode::Atom(token)),
@@ -145,14 +146,14 @@ mod syntax_tree_tests {
 
     #[test]
     fn test_nested_expression() {
-        let test_tree = create_test_tree(&["(", "+", "(", "subtract", "5", "1", ")", "9", ")"]);
+        let test_tree = create_test_tree(&["(", "+", "(", "-", "5", "1", ")", "9", ")"]);
 
         assert_eq!(
             *test_tree.get_root(),
             SyntaxNode::List(vec![
                 SyntaxNode::Atom("+".to_string()),
                 SyntaxNode::List(vec![
-                    SyntaxNode::Atom("subtract".to_string()),
+                    SyntaxNode::Atom("-".to_string()),
                     SyntaxNode::Atom("5".to_string()),
                     SyntaxNode::Atom("1".to_string()),
                 ]),
@@ -163,14 +164,14 @@ mod syntax_tree_tests {
 
     #[test]
     fn unmatched_closed_parens_does_fail() {
-        let token_stream = &["+", "(", "subtract", "5", "1", ")", "9", ")"];
+        let token_stream = &["+", "(", "-", "5", "1", ")", "9", ")"];
         let test_tree = SyntaxTree::new(tokenstream_from(token_stream));
         assert!(test_tree.is_err());
     }
 
     #[test]
     fn unmatched_open_parens_does_fail() {
-        let token_stream = &["(", "+", "(", "subtract", "5", "1", ")", "9"];
+        let token_stream = &["(", "+", "(", "-", "5", "1", ")", "9"];
         let test_tree = SyntaxTree::new(tokenstream_from(token_stream));
         assert!(test_tree.is_err());
     }
