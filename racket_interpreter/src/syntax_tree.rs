@@ -1,11 +1,9 @@
-use std::collections::HashMap;
 use std::iter::Peekable;
 use std::vec::IntoIter;
 
 /// Syntax tree of SyntaxNodes and a collection of recorded variables.
 #[derive(Debug)]
 pub struct SyntaxTree {
-    variables: HashMap<String, String>,
     root: SyntaxNode,
 }
 
@@ -22,7 +20,7 @@ What the list type in this class is, is something to store all elements in the (
 /// If we were to have (* 10 (+ 2 1))
 ///
 /// Then Atom("*"), Atom("10"), List( Atom("+") Atom("2") Atom("1") )
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub enum SyntaxNode {
     // Reminder, an atom is something like "Hello", 67, or 10.9.
     Atom(String),
@@ -52,10 +50,9 @@ impl SyntaxTree {
         let mut tokens = token_stream.into_iter().peekable();
         let node = Self::parse(&mut tokens)?;
         if let Some(trailing_token) = tokens.next() {
-            return Err(format!("Unexpected trailing token: '{}'", trailing_token));
+            Err(format!("Unexpected trailing token: '{}'", trailing_token))
         } else {
             Ok(Self {
-                variables: HashMap::new(),
                 root: node,
             })
         }
@@ -64,11 +61,6 @@ impl SyntaxTree {
     /// Get a reference to the root node to begin evaluating.
     pub fn get_root(&self) -> &SyntaxNode {
         &self.root
-    }
-
-    /// Get a mutable reference to the variable table so that the evaluator can use it to store variables and evaluate them.
-    pub fn get_variable_table(&mut self) -> &mut HashMap<String, String> {
-        &mut self.variables
     }
 
     /// Parse method, to be used upon making a new tree.

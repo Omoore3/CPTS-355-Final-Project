@@ -7,3 +7,5 @@ pub mod std_functions;
 pub mod syntax_tree;
 
 type Evaluation = Result<String, String>;
+
+type Function = fn(&[String]) -> Evaluation;
