@@ -2,12 +2,13 @@ use std::io;
 use std::io::Write;
 
 use crate::syntax_tree::SyntaxTree;
+use crate::evaluator::Evaluator;
 /// Start the user interface (repl) that will prompt the user to begin coding.
 pub fn start_repl() {
     // Create the CLI that will be used to make a scheme repl.
     let mut input = String::new();
     let mut tokens: Vec<String>;
-
+    let mut evaluator = Evaluator::new();
     
 
     while true{
@@ -76,7 +77,10 @@ pub fn start_repl() {
         }
 
         match SyntaxTree::new(tokens) {
-            Ok(tree) => (),
+            Ok(tree) => match evaluator.evaluate(&tree){
+                Ok(value) => println!("{value}"),
+                Err(error) => eprintln!("{error}"),
+            },
             Err(error) => eprintln!("{error}"),
         }
     }
