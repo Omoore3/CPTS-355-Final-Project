@@ -77,11 +77,14 @@ pub fn start_repl() {
 
         match SyntaxTree::new(tokens) {
             Ok(tree) => match evaluator.evaluate(&tree){
-                Ok(value) => println!("{value}"),
+                Ok(value) => if value == ""{
+                    ()
+                } else {
+                    println!("{value}")
+                },
                 Err(error) => eprintln!("{error}"),
             },
             Err(error) => eprintln!("{error}"),
         }
     }
-
 }
