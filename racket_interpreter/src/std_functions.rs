@@ -114,8 +114,7 @@ pub fn divide(args: &[String]) -> Evaluation {
         }
 
         else if args.len() == 1 {
-            quotient = 1 / n;
-            break;
+            return Ok(format!("1/{}", n));
         }
 
         else if quotient_usable {
@@ -361,4 +360,300 @@ pub fn abs(args: &[String]) -> Evaluation {
 #[cfg(test)]
 mod std_functions_tests {
     use super::*;
+
+    fn convert_to_int(input: String) -> i32 {
+        input
+            .trim()
+            .parse()
+            .expect(&format!("Failed to parse \"{}\" as an integer.", input))
+    }
+
+    	#[test]
+	fn can_do_basic_addition() {
+		assert_eq!(
+			convert_to_int(add(&["10".to_string(), "10".to_string()]).unwrap()),
+			20
+		);
+	}
+
+	#[test]
+	fn can_do_complex_addition() {
+		assert_eq!(
+			convert_to_int(
+				add(&["2".to_string(), "3".to_string(), "5".to_string(), "10".to_string()]).unwrap()
+			),
+			20
+		);
+	}
+
+	#[test]
+	fn add_with_no_arguments() {
+		assert_eq!(convert_to_int(add(&[]).unwrap()), 0);
+	}
+
+	#[test]
+	fn add_with_one_argument() {
+		assert_eq!(convert_to_int(add(&["20".to_string()]).unwrap()), 20);
+	}
+
+	#[test]
+	fn add_with_non_integer_symbol() {
+		assert!(add(&["x".to_string()]).is_err());
+	}
+
+	#[test]
+	fn can_do_basic_subtraction() {
+		assert_eq!(
+			convert_to_int(subtract(&["30".to_string(), "10".to_string()]).unwrap()),
+			20
+		);
+	}
+
+	#[test]
+	fn can_do_complex_subtraction() {
+		assert_eq!(
+			convert_to_int(
+				subtract(&[
+					"40".to_string(),
+					"10".to_string(),
+					"5".to_string(),
+					"3".to_string(),
+					"2".to_string(),
+				])
+				.unwrap()
+			),
+			20
+		);
+	}
+
+	#[test]
+	fn subtract_with_no_arguments() {
+		assert!(subtract(&[]).is_err());
+	}
+
+	#[test]
+	fn subtract_with_one_argument() {
+		assert_eq!(
+			convert_to_int(subtract(&["-20".to_string()]).unwrap()),
+			20
+		);
+	}
+
+	#[test]
+	fn subtract_with_non_integer_symbol() {
+		assert!(subtract(&["x".to_string()]).is_err());
+	}
+
+	#[test]
+	fn can_do_basic_multiplication() {
+		assert_eq!(
+			convert_to_int(multiply(&["4".to_string(), "5".to_string()]).unwrap()),
+			20
+		);
+	}
+
+	#[test]
+	fn can_do_complex_multiplication() {
+		assert_eq!(
+			convert_to_int(
+				multiply(&["2".to_string(), "2".to_string(), "5".to_string()]).unwrap()
+			),
+			20
+		);
+	}
+
+	#[test]
+	fn multiply_with_no_arguments() {
+		assert_eq!(convert_to_int(multiply(&[]).unwrap()), 1);
+	}
+
+	#[test]
+	fn multiply_with_one_argument() {
+		assert_eq!(convert_to_int(multiply(&["20".to_string()]).unwrap()), 20);
+	}
+
+	#[test]
+	fn multiply_with_non_integer_symbol() {
+		assert!(multiply(&["x".to_string()]).is_err());
+	}
+
+	#[test]
+	fn can_do_basic_division() {
+		assert_eq!(
+			convert_to_int(divide(&["40".to_string(), "2".to_string()]).unwrap()),
+			20
+		);
+	}
+
+	#[test]
+	fn can_do_complex_division() {
+		assert_eq!(
+			convert_to_int(
+				divide(&["80".to_string(), "2".to_string(), "2".to_string()]).unwrap()
+			),
+			20
+		);
+	}
+
+	#[test]
+	fn divide_with_no_arguments() {
+		assert!(divide(&[]).is_err());
+	}
+
+	#[test]
+	fn divide_with_one_argument() {
+		assert_eq!(divide(&["20".to_string()]).unwrap(), "1/20");
+	}
+
+	#[test]
+	fn divide_with_non_integer_symbol() {
+		assert!(divide(&["x".to_string()]).is_err());
+	}
+
+	#[test]
+	fn can_do_basic_modulo() {
+		assert_eq!(
+			convert_to_int(modulo(&["120".to_string(), "50".to_string()]).unwrap()),
+			20
+		);
+	}
+
+	#[test]
+	fn can_do_complex_modulo() {
+		assert_eq!(
+			convert_to_int(modulo(&["100".to_string(), "80".to_string()]).unwrap()),
+			20
+		);
+	}
+
+	#[test]
+	fn modulo_with_no_arguments() {
+		assert!(modulo(&[]).is_err());
+	}
+
+	#[test]
+	fn modulo_with_one_argument() {
+		assert!(modulo(&["20".to_string()]).is_err());
+	}
+
+	#[test]
+	fn modulo_with_non_integer_symbol() {
+		assert!(modulo(&["x".to_string(), "50".to_string()]).is_err());
+	}
+
+	#[test]
+	fn can_do_basic_min() {
+		assert_eq!(
+			convert_to_int(min(&["20".to_string(), "30".to_string()]).unwrap()),
+			20
+		);
+	}
+
+	#[test]
+	fn can_do_complex_min() {
+		assert_eq!(
+			convert_to_int(
+				min(&[
+					"20".to_string(),
+					"21".to_string(),
+					"22".to_string(),
+					"23".to_string(),
+					"24".to_string(),
+				])
+				.unwrap()
+			),
+			20
+		);
+	}
+
+	#[test]
+	fn min_with_no_arguments() {
+		assert!(min(&[]).is_err());
+	}
+
+	#[test]
+	fn min_with_one_argument() {
+		assert_eq!(convert_to_int(min(&["20".to_string()]).unwrap()), 20);
+	}
+
+	#[test]
+	fn min_with_non_integer_symbol() {
+		assert!(min(&["x".to_string()]).is_err());
+	}
+
+	#[test]
+	fn can_do_basic_max() {
+		assert_eq!(
+			convert_to_int(max(&["20".to_string(), "5".to_string()]).unwrap()),
+			20
+		);
+	}
+
+	#[test]
+	fn can_do_complex_max() {
+		assert_eq!(
+			convert_to_int(
+				max(&[
+					"5".to_string(),
+					"6".to_string(),
+					"7".to_string(),
+					"8".to_string(),
+					"20".to_string(),
+				])
+				.unwrap()
+			),
+			20
+		);
+	}
+
+	#[test]
+	fn max_with_no_arguments() {
+		assert!(max(&[]).is_err());
+	}
+
+	#[test]
+	fn max_with_one_argument() {
+		assert_eq!(convert_to_int(max(&["20".to_string()]).unwrap()), 20);
+	}
+
+	#[test]
+	fn max_with_non_integer_symbol() {
+		assert!(max(&["x".to_string()]).is_err());
+	}
+
+	#[test]
+	fn can_do_basic_abs() {
+		assert_eq!(
+			convert_to_int(abs(&["-20".to_string()]).unwrap()),
+			20
+		);
+	}
+
+	#[test]
+	fn can_do_complex_abs() {
+		assert_eq!(
+			convert_to_int(abs(&["20".to_string()]).unwrap()),
+			20
+		);
+	}
+
+	#[test]
+	fn abs_with_no_arguments() {
+		assert!(abs(&[]).is_err());
+	}
+
+	#[test]
+	fn abs_with_one_argument() {
+		assert_eq!(
+			convert_to_int(abs(&["-20".to_string()]).unwrap()),
+			20
+		);
+	}
+
+	#[test]
+	fn abs_with_non_integer_symbol() {
+		assert!(abs(&["x".to_string()]).is_err());
+	}
+
 }
+
