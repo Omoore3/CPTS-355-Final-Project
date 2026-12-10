@@ -46,7 +46,6 @@ pub fn start_repl() {
                     cls_ct += 1;
                 }
             }
-            println!("opn_ct: {opn_ct}; cls_ct: {cls_ct}");
             app_input.clear();
         }
 
