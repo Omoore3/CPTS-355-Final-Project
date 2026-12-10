@@ -1,11 +1,9 @@
-use std::collections::HashMap;
 use std::iter::Peekable;
 use std::vec::IntoIter;
 
 /// Syntax tree of SyntaxNodes and a collection of recorded variables.
 #[derive(Debug)]
 pub struct SyntaxTree {
-    variables: HashMap<String, String>,
     root: SyntaxNode,
 }
 
@@ -22,7 +20,7 @@ What the list type in this class is, is something to store all elements in the (
 /// If we were to have (* 10 (+ 2 1))
 ///
 /// Then Atom("*"), Atom("10"), List( Atom("+") Atom("2") Atom("1") )
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub enum SyntaxNode {
     // Reminder, an atom is something like "Hello", 67, or 10.9.
     Atom(String),
@@ -52,10 +50,9 @@ impl SyntaxTree {
         let mut tokens = token_stream.into_iter().peekable();
         let node = Self::parse(&mut tokens)?;
         if let Some(trailing_token) = tokens.next() {
-            return Err(format!("Unexpected trailing token: '{}'", trailing_token));
+            Err(format!("Unexpected trailing token: '{}'", trailing_token))
         } else {
             Ok(Self {
-                variables: HashMap::new(),
                 root: node,
             })
         }
@@ -66,21 +63,17 @@ impl SyntaxTree {
         &self.root
     }
 
-    /// Get a mutable reference to the variable table so that the evaluator can use it to store variables and evaluate them.
-    pub fn get_variable_table(&mut self) -> &mut HashMap<String, String> {
-        &mut self.variables
-    }
-
     /// Parse method, to be used upon making a new tree.
     /// Must use an iterator of Strings that must be peekable so the iterator doesn't get consumed just to make checks.
     fn parse(tokens: &mut Peekable<IntoIter<String>>) -> Result<SyntaxNode, String> {
         match tokens.next() {
-            Some(token) if token == "(" => {
+            Some(token) if token == "(" || token == "[" => {
                 let mut children = Vec::new();
 
                 // We want to keep parsing until we find the terminating parens.
+                let closing_paren = if token == "[" { "]" } else { ")" };
                 while let Some(peek) = tokens.peek() {
-                    if peek == ")" {
+                    if peek == closing_paren {
                         tokens.next();
                         return Ok(SyntaxNode::List(children));
                     }
@@ -91,7 +84,7 @@ impl SyntaxTree {
                     "Unexpected end of file: missing closing parenthesis.",
                 ))
             }
-            Some(token) if token == ")" => {
+            Some(token) if token == ")" || token == "]" => {
                 Err(String::from(format!("Unexpected token: {}", token)))
             }
             Some(token) => Ok(SyntaxNode::Atom(token)),
@@ -153,14 +146,14 @@ mod syntax_tree_tests {
 
     #[test]
     fn test_nested_expression() {
-        let test_tree = create_test_tree(&["(", "+", "(", "subtract", "5", "1", ")", "9", ")"]);
+        let test_tree = create_test_tree(&["(", "+", "(", "-", "5", "1", ")", "9", ")"]);
 
         assert_eq!(
             *test_tree.get_root(),
             SyntaxNode::List(vec![
                 SyntaxNode::Atom("+".to_string()),
                 SyntaxNode::List(vec![
-                    SyntaxNode::Atom("subtract".to_string()),
+                    SyntaxNode::Atom("-".to_string()),
                     SyntaxNode::Atom("5".to_string()),
                     SyntaxNode::Atom("1".to_string()),
                 ]),
@@ -171,14 +164,14 @@ mod syntax_tree_tests {
 
     #[test]
     fn unmatched_closed_parens_does_fail() {
-        let token_stream = &["+", "(", "subtract", "5", "1", ")", "9", ")"];
+        let token_stream = &["+", "(", "-", "5", "1", ")", "9", ")"];
         let test_tree = SyntaxTree::new(tokenstream_from(token_stream));
         assert!(test_tree.is_err());
     }
 
     #[test]
     fn unmatched_open_parens_does_fail() {
-        let token_stream = &["(", "+", "(", "subtract", "5", "1", ")", "9"];
+        let token_stream = &["(", "+", "(", "-", "5", "1", ")", "9"];
         let test_tree = SyntaxTree::new(tokenstream_from(token_stream));
         assert!(test_tree.is_err());
     }

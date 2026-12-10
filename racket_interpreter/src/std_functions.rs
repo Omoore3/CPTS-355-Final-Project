@@ -1,10 +1,31 @@
-use crate::Evaluation;
+use std::collections::HashMap;
+use crate::{Evaluation, Function};
+
+/// Returns a HashMap that maps Racket standard function names to their implementation.
+/// For instance, "+" maps to std_functions::add.
+/// When adding a new standard function, be sure to also add it to this list!
+pub fn get_identifiers() -> HashMap<&'static str, Function> {
+    let mut map: HashMap<&'static str, Function> = HashMap::new();
+    map.insert("+", add);
+    map.insert("-", subtract);
+    map.insert("*", multiply);
+    map.insert("/", divide);
+    map.insert("modulo", modulo);
+    map.insert("equal?", equal);
+    map.insert("=", equal);
+    map.insert("<", less_than);
+    map.insert("<=", less_than_or_equal);
+    map.insert(">", greater_than);
+    map.insert(">=", greater_than_or_equal);
+    map.insert("min", min);
+    map.insert("max", max);
+    map.insert("abs", abs);
+    map
+}
 
 /// (+ arg1 arg2 ... argz)
 /// (add arg1 arg2 ... argz)
-
 ///NOTE: When calling, exclude operands
-
 pub fn add(args: &[String]) -> Evaluation {
     let mut sum: i64 = 0;
 
