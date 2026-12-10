@@ -7,6 +7,7 @@ use racket_interpreter::file_streamer::FileStreamer;
 use racket_interpreter::repl::start_repl;
 use racket_interpreter::scheme_streamer::{Stream, StreamType};
 use racket_interpreter::syntax_tree::SyntaxTree;
+use racket_interpreter::rfile::run_file;
 
 fn main() -> ExitCode {
     println!("Welcome to the CPTS 355 Rustket Interpreter!");
@@ -36,6 +37,8 @@ fn main() -> ExitCode {
 }
 
 // read a file and evaluate it once entered as a tree
+
+/*
 fn run_file(file_path: &OsStr) -> Result<(), String> {
     // load file into stream and create a syntax tree from it
     let mut stream = StreamType::FileStream(FileStreamer::new(file_path));
@@ -52,3 +55,4 @@ fn run_file(file_path: &OsStr) -> Result<(), String> {
         Err(error) => Err(error),
     }
 }
+*/

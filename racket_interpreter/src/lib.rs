@@ -1,5 +1,6 @@
 pub mod evaluator;
 pub mod file_streamer;
+pub mod rfile;
 pub mod repl;
 pub mod repl_streamer;
 pub mod scheme_streamer;
