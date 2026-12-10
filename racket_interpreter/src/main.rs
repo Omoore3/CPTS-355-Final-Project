@@ -8,7 +8,7 @@ use racket_interpreter::repl::start_repl;
 use racket_interpreter::scheme_streamer::{Stream, StreamType};
 use racket_interpreter::syntax_tree::SyntaxTree;
 
-fn main()-> ExitCode {
+fn main() -> ExitCode {
     println!("Welcome to the CPTS 355 Rustket Interpreter!");
     // Skip argv[0] (command name)
     // args_os handles file paths better than args
@@ -17,19 +17,16 @@ fn main()-> ExitCode {
     // Take in command-line arguments to figure out if a file path or repl is needed
     // Decide which to use
     match (args.next(), args.next()) {
-        
         // no arguments cargo run leads to repl loop
         (None, _) => {
             start_repl();
             ExitCode::SUCCESS
         }
         // if file path is provided, run file
-        (Some(file_path), None) => {
-            match run_file(&file_path) {
-                Ok(_) => ExitCode::SUCCESS,
-                Err(_) => ExitCode::FAILURE,
-            }
-        }
+        (Some(file_path), None) => match run_file(&file_path) {
+            Ok(_) => ExitCode::SUCCESS,
+            Err(_) => ExitCode::FAILURE,
+        },
         // if more than one argument, error out
         (Some(_), Some(_)) => {
             eprintln!("Only one argument is allowed: racket_interpreter [file path]");
@@ -43,9 +40,15 @@ fn run_file(file_path: &OsStr) -> Result<(), String> {
     // load file into stream and create a syntax tree from it
     let mut stream = StreamType::FileStream(FileStreamer::new(file_path));
     let tree = SyntaxTree::new(stream.get_tokens())?;
-    
+
     // call evaluate, placeholder needs return value handling
     // TODO
-    Evaluator::new().evaluate(tree);
-    Ok(())
+    let result = Evaluator::new().evaluate(&tree);
+    match result {
+        Ok(output) => {
+            println!("{}", output);
+            Ok(())
+        }
+        Err(error) => Err(error),
+    }
 }
