@@ -75,10 +75,12 @@ impl Evaluator {
                                     } else {
                                         return Err("Error: let: variable identifier must be an atom.".to_string());
                                     }
+                                } else {
+                                    return Err("Error: let: first argument must be a list in the form ([id val-expr]...).".to_string());
                                 }
                             }
                         } else {
-                            return Err("Error: let: first argument must be a list.".to_string());
+                            return Err("Error: let: first argument must be a list in the form ([id val-expr]...).".to_string());
                         }
 
                         // Now, evaluate the body
@@ -148,4 +150,59 @@ impl Evaluator {
 #[cfg(test)]
 mod evaluator_tests {
     use super::*;
+
+    fn create_test_tree(token_stream: &[&str]) -> SyntaxTree {
+        SyntaxTree::new(tokenstream_from(token_stream)).unwrap()
+    }
+
+    fn tokenstream_from(token_stream: &[&str]) -> Vec<String> {
+        token_stream
+            .into_iter()
+            .map(|string| String::from(*string))
+            .collect()
+    }
+
+    #[test]
+    fn test_single_atom() {
+        let test_tree = create_test_tree(&["67"]);
+        let mut evaluator = Evaluator::new();
+        assert_eq!(evaluator.evaluate(&test_tree).unwrap(), "67");
+    }
+
+    #[test]
+    fn test_simple_expression() {
+        let test_tree = create_test_tree(&["(", "+", "2", "3", ")"]);
+        let mut evaluator = Evaluator::new();
+        assert_eq!(evaluator.evaluate(&test_tree).unwrap(), "5");
+    }
+
+    #[test]
+    fn test_nested_expression() {
+        let test_tree = create_test_tree(&["(", "+", "(", "-", "5", "1", ")", "9", ")"]);
+        let mut evaluator = Evaluator::new();
+        assert_eq!(evaluator.evaluate(&test_tree).unwrap(), "13");
+    }
+
+    #[test]
+    fn test_let() {
+        let test_tree = create_test_tree(&["(", "let", "(", "[", "x", "7", "]", ")", "(", "+", "6", "x", "x", ")", ")"]);
+        let mut evaluator = Evaluator::new();
+        assert_eq!(evaluator.evaluate(&test_tree).unwrap(), "20");
+    }
+
+    #[test]
+    fn test_define() {
+        let test_tree = create_test_tree(&["(", "define", "y", "(", "+", "6", "7", ")", ")"]);
+        let mut evaluator = Evaluator::new();
+        assert_eq!(evaluator.evaluate(&test_tree).unwrap(), "");
+        let test_tree = create_test_tree(&["(", "=", "y", "13", ")"]);
+        assert_eq!(evaluator.evaluate(&test_tree).unwrap(), "#t");
+    }
+
+    #[test]
+    fn test_bad_fn_call() {
+        let test_tree = create_test_tree(&["(", "+", "min", "6", "9", ")"]);
+        let mut evaluator = Evaluator::new();
+        assert!(evaluator.evaluate(&test_tree).is_err());
+    }
 }
