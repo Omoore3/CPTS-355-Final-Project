@@ -17,8 +17,9 @@ pub fn run_file(file_path: &OsString) -> Result<(), Box<dyn std::error::Error>> 
     let file = File::open(file_path)?;
     let reader = BufReader::new(file);
     
+    let mut lines = reader.lines();
 
-    for line in reader.lines(){
+    while let Some(line) = lines.next(){
         input.clear();
 
         //print!("Rustket> ");
@@ -29,32 +30,35 @@ pub fn run_file(file_path: &OsString) -> Result<(), Box<dyn std::error::Error>> 
         let mut cls_ct = 0;
         let mut app_input = String::new();
 
-        // for ch in input.chars(){
-        //     if ch == '('{
-        //         opn_ct += 1;
-        //     }
-        //     if ch == ')'{
-        //         cls_ct += 1;
-        //     }
-        // }
-        // while opn_ct != cls_ct{
-        //     //print!("...\t");
-        //     let _ = io::stdout().flush().unwrap();
-        //     let _ = io::stdin().read_line(&mut app_input);
-        //     input.push_str(&app_input);
+        for ch in input.chars(){
+            if ch == '('{
+                opn_ct += 1;
+            }
+            if ch == ')'{
+                cls_ct += 1;
+            }
+        }
+        while opn_ct != cls_ct{
+            //print!("...\t");
+            //let _ = io::stdout().flush().unwrap();
+            app_input = match lines.next(){
+                Some(result) => result?,
+                None => break, //
+            };
+            input.push_str(&app_input);
             
-        //     opn_ct = 0;
-        //     cls_ct = 0;
-        //     for ch in input.chars(){
-        //         if ch == '('{
-        //             opn_ct += 1;
-        //         }
-        //         if ch == ')'{
-        //             cls_ct += 1;
-        //         }
-        //     }
-        //     app_input.clear();
-        // }
+            opn_ct = 0;
+            cls_ct = 0;
+            for ch in input.chars(){
+                if ch == '('{
+                    opn_ct += 1;
+                }
+                if ch == ')'{
+                    cls_ct += 1;
+                }
+            }
+            app_input.clear();
+        }
 
 
 
@@ -85,7 +89,11 @@ pub fn run_file(file_path: &OsString) -> Result<(), Box<dyn std::error::Error>> 
 
         match SyntaxTree::new(tokens) {
             Ok(tree) => match evaluator.evaluate(&tree){
-                Ok(value) => println!("{value}"),
+                Ok(value) => if value == ""{
+                    ()
+                } else {
+                    println!("{value}")
+                },
                 Err(error) => eprintln!("{error}"),
             },
             Err(error) => eprintln!("{error}"),
