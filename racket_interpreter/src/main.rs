@@ -5,9 +5,9 @@ use std::process::ExitCode;
 use racket_interpreter::evaluator::Evaluator;
 use racket_interpreter::file_streamer::FileStreamer;
 use racket_interpreter::repl::start_repl;
+use racket_interpreter::rfile::run_file;
 use racket_interpreter::scheme_streamer::{Stream, StreamType};
 use racket_interpreter::syntax_tree::SyntaxTree;
-use racket_interpreter::rfile::run_file;
 
 fn main() -> ExitCode {
     println!("Welcome to the CPTS 355 Rustket Interpreter!");

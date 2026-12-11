@@ -24,5 +24,5 @@ pub trait Stream {
 
 #[cfg(test)]
 mod scheme_streamer_tests {
-    use super::*;
+    // use super::*;
 }

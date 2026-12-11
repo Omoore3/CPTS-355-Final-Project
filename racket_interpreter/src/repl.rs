@@ -1,55 +1,53 @@
 use std::io;
 use std::io::Write;
 
-use crate::syntax_tree::SyntaxTree;
 use crate::evaluator::Evaluator;
+use crate::syntax_tree::SyntaxTree;
+
 /// Start the user interface (repl) that will prompt the user to begin coding.
 pub fn start_repl() {
     // Create the CLI that will be used to make a scheme repl.
     let mut input = String::new();
     let mut tokens: Vec<String>;
     let mut evaluator = Evaluator::new();
-    
 
-    while true{
+    loop {
         input.clear();
 
         print!("Rustket> ");
-        io::stdout().flush();
-        io::stdin().read_line(&mut input);
-        
-        let mut opn_ct = 0;
-        let mut cls_ct = 0;
+        io::stdout().flush().unwrap();
+        io::stdin().read_line(&mut input).unwrap();
+
+        let mut open_count = 0;
+        let mut close_count = 0;
         let mut app_input = String::new();
 
-        for ch in input.chars(){
-            if ch == '('{
-                opn_ct += 1;
+        for ch in input.chars() {
+            if ch == '(' {
+                open_count += 1;
             }
-            if ch == ')'{
-                cls_ct += 1;
+            if ch == ')' {
+                close_count += 1;
             }
         }
-        while opn_ct != cls_ct{
+        while open_count != close_count {
             print!("...\t");
-            io::stdout().flush();
-            io::stdin().read_line(&mut app_input);
+            io::stdout().flush().unwrap();
+            io::stdin().read_line(&mut app_input).unwrap();
             input.push_str(&app_input);
-            
-            opn_ct = 0;
-            cls_ct = 0;
-            for ch in input.chars(){
-                if ch == '('{
-                    opn_ct += 1;
+
+            open_count = 0;
+            close_count = 0;
+            for ch in input.chars() {
+                if ch == '(' {
+                    open_count += 1;
                 }
-                if ch == ')'{
-                    cls_ct += 1;
+                if ch == ')' {
+                    close_count += 1;
                 }
             }
             app_input.clear();
         }
-
-
 
         tokens = input.split_whitespace().map(str::to_owned).collect();
 
@@ -76,12 +74,14 @@ pub fn start_repl() {
         }
 
         match SyntaxTree::new(tokens) {
-            Ok(tree) => match evaluator.evaluate(&tree){
-                Ok(value) => if value == ""{
-                    ()
-                } else {
-                    println!("{value}")
-                },
+            Ok(tree) => match evaluator.evaluate(&tree) {
+                Ok(value) => {
+                    if value == "" {
+                        ()
+                    } else {
+                        println!("{value}")
+                    }
+                }
                 Err(error) => eprintln!("{error}"),
             },
             Err(error) => eprintln!("{error}"),

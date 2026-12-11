@@ -31,5 +31,5 @@ impl Iterator for ReplStreamer {
 
 #[cfg(test)]
 mod file_streamer_tests {
-    use super::*;
+    // use super::*;
 }

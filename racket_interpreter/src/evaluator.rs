@@ -1,8 +1,7 @@
-use std::collections::HashMap;
-use crate::{Evaluation, Function};
 use crate::evaluator::Variable::{Node, StdFunc};
 use crate::syntax_tree::{SyntaxNode, SyntaxTree};
-
+use crate::{Evaluation, Function};
+use std::collections::HashMap;
 
 /// Something that an identifier can be bound to.
 enum Variable {
@@ -41,10 +40,13 @@ impl Evaluator {
                 // Check if it's the name of a variable, evaluate its value if so
                 match self.variables.get(value) {
                     Some(Node(var_val)) => self.eval_node(&var_val.clone()),
-                    Some(_) => Err(format!("Error: identifier \"{}\" used in an invalid location", value)),
+                    Some(_) => Err(format!(
+                        "Error: identifier \"{}\" used in an invalid location",
+                        value
+                    )),
                     None => Ok(value.clone()),
                 }
-            },
+            }
 
             SyntaxNode::List(list) => {
                 // Check the first list item for a variable/function identifier
@@ -52,7 +54,10 @@ impl Evaluator {
                     Some(SyntaxNode::Atom(atom)) if atom == "let" => {
                         // let statement: define a locally-bound variable.
                         if list.len() < 3 {
-                            return Err(format!("Error: let takes 2 arguments (found {})", list.len()));
+                            return Err(format!(
+                                "Error: let takes 2 arguments (found {})",
+                                list.len()
+                            ));
                         }
 
                         // Stores identifiers and their previous values (if any)
@@ -64,16 +69,24 @@ impl Evaluator {
                                 // Each argument should be a list of an identifier and an expression
                                 if let SyntaxNode::List(var_list) = arg {
                                     if var_list.len() != 2 {
-                                        return Err(format!("Error: let: [id val-expr]: expected 2 arguments (found {})", var_list.len()));
+                                        return Err(format!(
+                                            "Error: let: [id val-expr]: expected 2 arguments (found {})",
+                                            var_list.len()
+                                        ));
                                     }
                                     if let SyntaxNode::Atom(ident) = &var_list[0] {
                                         // Evaluate assigned value
                                         let value = self.eval_node(&var_list[1])?;
                                         // Insert value into variable map
-                                        let old_val = self.variables.insert(ident.clone(), Node(SyntaxNode::Atom(value)));
+                                        let old_val = self
+                                            .variables
+                                            .insert(ident.clone(), Node(SyntaxNode::Atom(value)));
                                         idents.insert(ident.clone(), old_val);
                                     } else {
-                                        return Err("Error: let: variable identifier must be an atom.".to_string());
+                                        return Err(
+                                            "Error: let: variable identifier must be an atom."
+                                                .to_string(),
+                                        );
                                     }
                                 } else {
                                     return Err("Error: let: first argument must be a list in the form ([id val-expr]...).".to_string());
@@ -90,35 +103,46 @@ impl Evaluator {
                         for (ident, old_val) in idents {
                             match old_val {
                                 Some(val) => self.variables.insert(ident, val),
-                                None => self.variables.remove(&ident)
+                                None => self.variables.remove(&ident),
                             };
                         }
 
                         Ok(result?)
-                    },
+                    }
 
                     Some(SyntaxNode::Atom(atom)) if atom == "define" => {
                         // define statement: define a global variable or procedure.
                         if list.len() != 3 {
-                            return Err(format!("Error: define takes 2 arguments (found {})", list.len()));
+                            return Err(format!(
+                                "Error: define takes 2 arguments (found {})",
+                                list.len()
+                            ));
                         }
                         if let SyntaxNode::Atom(id) = &list[1] {
                             // Global variable
                             // Evaluate the assigned value
                             let value = self.eval_node(&list[2])?;
-                            self.variables.insert(id.clone(), Node(SyntaxNode::Atom(value)));
+                            self.variables
+                                .insert(id.clone(), Node(SyntaxNode::Atom(value)));
                             Ok(String::new())
                         } else {
                             // TODO: Procedure definitions
-                            Err(String::from("Error: define: procedure definitions are not supported yet."))
+                            Err(String::from(
+                                "Error: define: procedure definitions are not supported yet.",
+                            ))
                         }
-                    },
+                    }
 
                     Some(SyntaxNode::Atom(atom)) => {
                         // Check for known standard function name
                         let func = match self.variables.get(atom) {
                             Some(StdFunc(func)) => *func,
-                            _ => return Err(format!("Error: \"{}\" is not the name of a known procedure.", atom))
+                            _ => {
+                                return Err(format!(
+                                    "Error: \"{}\" is not the name of a known procedure.",
+                                    atom
+                                ));
+                            }
                         };
 
                         // Make sure there are arguments before calling
@@ -138,7 +162,9 @@ impl Evaluator {
                     None => Ok(String::new()),
 
                     // TODO: Support actual lists
-                    _ => Err("Error: invalid list. Literal lists are not supported yet.".to_string())
+                    _ => {
+                        Err("Error: invalid list. Literal lists are not supported yet.".to_string())
+                    }
                 }
             }
 
@@ -185,7 +211,9 @@ mod evaluator_tests {
 
     #[test]
     fn test_let() {
-        let test_tree = create_test_tree(&["(", "let", "(", "[", "x", "7", "]", ")", "(", "+", "6", "x", "x", ")", ")"]);
+        let test_tree = create_test_tree(&[
+            "(", "let", "(", "[", "x", "7", "]", ")", "(", "+", "6", "x", "x", ")", ")",
+        ]);
         let mut evaluator = Evaluator::new();
         assert_eq!(evaluator.evaluate(&test_tree).unwrap(), "20");
     }

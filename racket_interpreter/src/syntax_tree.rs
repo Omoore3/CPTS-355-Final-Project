@@ -52,9 +52,7 @@ impl SyntaxTree {
         if let Some(trailing_token) = tokens.next() {
             Err(format!("Unexpected trailing token: '{}'", trailing_token))
         } else {
-            Ok(Self {
-                root: node,
-            })
+            Ok(Self { root: node })
         }
     }
 
